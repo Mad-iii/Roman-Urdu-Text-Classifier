@@ -1,4 +1,8 @@
+# Service and classical baselines. Transformer extras are in requirements-transformer.txt.
 fastapi
 uvicorn[standard]
-transformers
-pydantic
+pydantic>=2
+scikit-learn>=1.5
+pandas
+numpy
+joblib

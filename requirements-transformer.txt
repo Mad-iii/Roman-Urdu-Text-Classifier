@@ -1,0 +1,6 @@
+# Only needed to fine-tune or serve a transformer. Install torch separately (CPU build:
+# pip install torch --index-url https://download.pytorch.org/whl/cpu).
+transformers
+datasets
+mlflow
+peft
