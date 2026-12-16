@@ -1,0 +1,9 @@
+{
+  "selected": "charword_svc",
+  "validation_macro_f1": {
+    "char_lr": 0.656,
+    "charword_lr": 0.662,
+    "char_svc": 0.6542,
+    "charword_svc": 0.6719
+  }
+}

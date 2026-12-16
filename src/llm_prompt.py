@@ -1,7 +1,7 @@
 import os, time, json
 import pandas as pd
 from openai import OpenAI
-from common import summarize, L2I, LABELS
+from common import summarize, L2I, LABELS, parse_label, save_predictions
 
 BASE_URL = os.getenv("LLM_BASE_URL", "https://api.groq.com/openai/v1")
 MODEL = os.getenv("LLM_MODEL", "openai/gpt-oss-120b")
@@ -78,8 +78,7 @@ if not idx:
 
 y_true, pred, lat, bad = [], [], [], 0
 for i in idx:
-    out = cache[i]["out"].strip().lower()
-    hit = next((l for l in LABELS if l in out), None)
+    hit = parse_label(cache[i]["out"])
     bad += hit is None
     pred.append(L2I[hit or "neutral"])  # unparseable counted as neutral, reported below
     y_true.append(L2I[te.iloc[i].label])
@@ -88,3 +87,5 @@ for i in idx:
 name = "llm_" + MODEL.split("/")[-1].replace(":", "_")
 summarize(name, y_true, pred, lat, 0.0,
           {"n_evaluated": len(idx), "unparseable": int(bad), "free_tier": True})
+# Keep per-message predictions (the raw cache is git-ignored) so this run can be compared with others.
+save_predictions(name, y_true, pred, index=idx)

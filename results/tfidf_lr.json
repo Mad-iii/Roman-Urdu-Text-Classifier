@@ -1,7 +1,55 @@
 {
   "approach": "tfidf_lr",
   "macro_f1": 0.6553,
-  "latency_p50_ms": 1.1,
-  "latency_p95_ms": 1.4,
-  "cost_per_1k_usd": 2e-05
+  "macro_f1_ci95": [
+    0.6347,
+    0.6758
+  ],
+  "latency_p50_ms": 0.5,
+  "latency_p95_ms": 1.0,
+  "cost_per_1k_usd": 1e-05,
+  "per_class": {
+    "negative": {
+      "precision": 0.601,
+      "recall": 0.6641,
+      "f1-score": 0.631,
+      "support": 524
+    },
+    "neutral": {
+      "precision": 0.7079,
+      "recall": 0.6769,
+      "f1-score": 0.6921,
+      "support": 845
+    },
+    "positive": {
+      "precision": 0.6531,
+      "recall": 0.6329,
+      "f1-score": 0.6429,
+      "support": 583
+    }
+  },
+  "confusion": {
+    "labels": [
+      "negative",
+      "neutral",
+      "positive"
+    ],
+    "rows_are_true": [
+      [
+        348,
+        110,
+        66
+      ],
+      [
+        143,
+        572,
+        130
+      ],
+      [
+        88,
+        126,
+        369
+      ]
+    ]
+  }
 }
