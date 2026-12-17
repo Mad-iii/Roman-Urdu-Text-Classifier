@@ -1,0 +1,63 @@
+{
+  "approach": "tfidf_norm_svc",
+  "macro_f1": 0.6756,
+  "macro_f1_ci95": [
+    0.6549,
+    0.6969
+  ],
+  "latency_p50_ms": 1.0,
+  "latency_p95_ms": 1.4,
+  "cost_per_1k_usd": 1e-05,
+  "per_class": {
+    "negative": {
+      "precision": 0.6402,
+      "recall": 0.6317,
+      "f1-score": 0.6359,
+      "support": 524
+    },
+    "neutral": {
+      "precision": 0.7073,
+      "recall": 0.7408,
+      "f1-score": 0.7237,
+      "support": 845
+    },
+    "positive": {
+      "precision": 0.6873,
+      "recall": 0.6484,
+      "f1-score": 0.6673,
+      "support": 583
+    }
+  },
+  "confusion": {
+    "labels": [
+      "negative",
+      "neutral",
+      "positive"
+    ],
+    "rows_are_true": [
+      [
+        331,
+        130,
+        63
+      ],
+      [
+        110,
+        626,
+        109
+      ],
+      [
+        76,
+        129,
+        378
+      ]
+    ]
+  },
+  "selected_on": "validation macro F1",
+  "validation_scores": {
+    "char_lr": 0.656,
+    "charword_lr": 0.6614,
+    "char_svc": 0.6542,
+    "charword_svc": 0.6719,
+    "norm_svc": 0.6742
+  }
+}
