@@ -6,26 +6,29 @@ Classifies Roman Urdu (Urdu written in Latin script) messages as negative, neutr
 
 Full test set, 1,952 messages (neutral 44%, positive 30%, negative 26% of the data). Intervals are 95% bootstrap intervals on macro F1.
 
-| Model | Macro F1 | 95% CI | p50 latency |
-|---|---|---|---|
-| TF-IDF char n-grams + logistic regression | 0.655 | 0.635 to 0.676 | about 1 ms |
-| TF-IDF char + word n-grams + calibrated linear SVC | 0.663 | 0.641 to 0.685 | about 3 ms |
+| Model | Macro F1 | 95% CI | p50 latency | Model size |
+|---|---|---|---|---|
+| TF-IDF char n-grams + logistic regression (original baseline) | 0.655 | 0.635 to 0.676 | about 1 ms | n/a |
+| TF-IDF char + word n-grams + calibrated SVC (3 models) | 0.663 | 0.641 to 0.685 | about 2.4 ms | 8.9 MB |
+| **Normalised text + char 1-6 / word 1-2 + one SVC (served)** | **0.676** | 0.655 to 0.697 | **about 1.0 ms** | **5.1 MB** |
 
-The second model was picked on the validation split out of four configurations (`results/tfidf_search.json`) and scored on the test set once. It is 0.007 ahead of the first, and a paired bootstrap on the same test messages gives a 95% interval of -0.008 to +0.023. **That gap is not distinguishable from noise.** Latencies depend on the machine; the committed JSON was recorded on different hardware from the one used for the rerun.
+The served model was picked on the validation split out of five configurations (`results/tfidf_search.json`) and scored on the test set once. Paired bootstrap on the same test messages: it is ahead of the original baseline by 0.020 (95% CI 0.007 to 0.035) and of the previous SVC by 0.013 (0.003 to 0.024), so both gaps are real, though small. What changed: text is lowercased with stretched letters collapsed ("pyaaaara" to "pyaara") and URLs and @mentions masked; character n-grams go from 2-5 to 1-6; and one LinearSVC with a fitted temperature replaces three calibrated ones, which roughly halves latency and model size and gives slightly better-calibrated confidences (expected calibration error 0.043 against 0.053 on validation).
 
-Per class for the served model (calibrated SVC):
+Latencies depend on the machine. Accuracy has plateaued for classical models: other C values, NB-SVM, SGD and minimum-frequency settings all landed within about 0.005 of each other on validation. A larger gain would need a fine-tuned transformer, which needs a GPU and was not run.
+
+Per class for the served model:
 
 | Class | Precision | Recall | F1 | Support |
 |---|---|---|---|---|
-| negative | 0.661 | 0.573 | 0.614 | 524 |
-| neutral | 0.673 | 0.780 | 0.723 | 845 |
-| positive | 0.692 | 0.616 | 0.652 | 583 |
+| negative | 0.640 | 0.632 | 0.636 | 524 |
+| neutral | 0.707 | 0.741 | 0.724 | 845 |
+| positive | 0.687 | 0.648 | 0.667 | 583 |
 
-Most errors are neutral confused with the two polar classes; the full matrix is in `results/tfidf_charword_svc.json`.
+Most errors are neutral confused with the two polar classes; the full matrix is in `results/tfidf_norm_svc.json`.
 
 ### LLM comparison, with a caveat
 
-A few-shot LLM (gpt-oss-120b via Groq, 9 examples) scored 0.715 macro F1 at about 272 ms per message, against 0.695 for the TF-IDF baseline on the same first 300 test messages. **The LLM was only ever run on that 300-message sample.** The sample is small: the baseline's 95% interval on it is 0.639 to 0.750, which contains the LLM's score, and the baseline moves from 0.695 on the sample to 0.655 on the full set. So the data does not show that the LLM is better, only that it is much slower. `src/llm_prompt.py` now saves per-message predictions so the run can be repeated on the full set and compared with `src/compare.py`.
+A few-shot LLM (gpt-oss-120b via Groq, 9 examples) scored 0.715 macro F1 at about 272 ms per message, against 0.695 for the TF-IDF baseline on the same first 300 test messages. **The LLM was only ever run on that 300-message sample.** The sample is small: the original baseline's 95% interval on it is 0.639 to 0.750, which contains the LLM's score, and the baseline moves from 0.695 on the sample to 0.655 on the full set. So the data does not show that the LLM is better, only that it is much slower. `src/llm_prompt.py` now saves per-message predictions so the run can be repeated on the full set and compared with `src/compare.py`.
 
 Encoder and LoRA training scripts (`src/train_encoder.py`, `src/train_lora.py`) exist but have no reported results.
 
@@ -66,4 +69,4 @@ Run scripts from the repository root.
 ## Limits
 
 - Where the labels came from is not documented in this repository.
-- Accuracy around 0.66 macro F1 means roughly one message in three is misclassified; don't use it for decisions about individual people.
+- Accuracy of about 0.68 means roughly one message in three is misclassified; don't use it for decisions about individual people.

@@ -67,3 +67,25 @@ def test_per_class_and_confusion_shapes():
     assert set(pc) == set(LABELS) and pc["neutral"]["support"] == 2
     cm = confusion(y, p)["rows_are_true"]
     assert np.array(cm).sum() == 5 and cm[2][1] == 1
+
+
+# --- text normalisation and the single-model SVC --------------------------------
+def test_normalize_collapses_stretching_and_masks_noise():
+    from tfidf import normalize
+    assert normalize("Pyaaaaara Hai!!!!") == "pyaara hai!!"
+    assert normalize("dekho https://x.co/a @ali bhai") == "dekho  url  @user  bhai"
+    assert normalize("achaa acha") == "achaa acha"   # double letters are left alone
+
+
+def test_softmax_svc_gives_valid_probabilities_and_matches_predict():
+    import numpy as np
+    import pandas as pd
+    from common import L2I
+    from tfidf import build
+    tr = pd.read_csv("data/train.csv", keep_default_na=False).sample(1500, random_state=0)
+    m = build("norm_svc").fit(tr.text, tr.label.map(L2I))
+    texts = ["bohat acha hai", "bakwas service", "kal meeting hai"]
+    P = m.predict_proba(texts)
+    assert P.shape == (3, 3) and np.allclose(P.sum(1), 1) and (P >= 0).all()
+    assert (P.argmax(1) == m.predict(texts)).all()
+    assert m[-1].temperature_ > 0
