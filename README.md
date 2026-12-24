@@ -32,6 +32,19 @@ A few-shot LLM (gpt-oss-120b via Groq, 9 examples) scored 0.715 macro F1 at abou
 
 Encoder and LoRA training scripts (`src/train_encoder.py`, `src/train_lora.py`) exist but have no reported results.
 
+## Pipeline
+
+```mermaid
+flowchart LR
+    R[20,229 raw messages] --> D[Remove duplicates]
+    D --> S[Split 80 / 10 / 10]
+    S --> T[Train five configurations]
+    T --> V[Pick the best<br/>on validation]
+    V --> E[Score once on the test set<br/>with bootstrap intervals]
+    V --> A[FastAPI service]
+    S -. first 300 test messages .-> L[Few-shot LLM comparison]
+```
+
 ## Method
 
 - Texts are deduplicated (case and whitespace normalised) before splitting, so repeats cannot leak into the test set. Split is stratified 80/10/10 with seed 42 (15,614 / 1,952 / 1,952 from 20,229 raw messages).
@@ -70,3 +83,7 @@ Run scripts from the repository root.
 
 - Where the labels came from is not documented in this repository.
 - Accuracy of about 0.68 means roughly one message in three is misclassified; don't use it for decisions about individual people.
+
+## License
+
+The code is MIT, see [LICENSE](LICENSE). The licence does not cover the messages in `data/`, because their original source is not documented.
